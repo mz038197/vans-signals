@@ -5,7 +5,7 @@
 | Secret | 說明 |
 |--------|------|
 | `SIGNALS_TOKENS` | 各呼叫服務的 token 雜湊，對到 Fly app 名稱 |
-| `SLACK_WEBHOOK_URL` | Slack 私訊 |
+| `SLACK_WEBHOOK_URL` | vans-signals App 的 Incoming Webhook，送到私人頻道 `#vans-router-alerts`（頻道內有 Claude，可在告警討論串 `@Claude`） |
 | `DATABASE_URL` | Neon 專案 `VCRouter-db` 的 database `vans_signals` |
 
 `DATABASE_URL` 現在和 router 一樣用 role `neondb_owner`，所以這組連線也打得開 `neondb`。規格 4 改成 role `vans_signals_app`：在 `vans_signals` 的 `public` 可以建物件、讀和寫；只能連這個 database，不能連 `neondb`，也不是 superuser。
