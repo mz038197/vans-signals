@@ -2,7 +2,7 @@
 
 Keeps a Signal from a calling service, then shows it in Slack.
 
-Read `CONTEXT.md` before you name a domain concept. Read `docs/adr/` before you change the architecture.
+Read `GLOSSARY.md` before you name a domain concept. Read `docs/adr/` before you change the architecture.
 
 ## Tests
 
@@ -42,4 +42,4 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 
 ### Domain docs
 
-Single-context: one root `CONTEXT.md` and `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
