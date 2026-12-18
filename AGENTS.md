@@ -16,6 +16,19 @@ docker run --rm -d --name vans-signals-test-pg -e POSTGRES_USER=signals -e POSTG
 
 When you finish, stop it with `docker stop vans-signals-test-pg`. Without Postgres, the database tests fail on your machine. Then the `Tests` workflow in CI is the result that counts.
 
+## Test levels
+
+Each level runs a different set of tests:
+
+- Ticket branch: run only the test files that the ticket changed or added, for example `uv run pytest -q -rs tests/test_post_signal.py`. Do not run all tests on a ticket branch.
+- Full tests: they run two times for each change. The first run is on your machine. The second run is in CI when you open the PR.
+  - On your machine, run `uv run pytest -q -rs > <scratchpad>/pytest.txt 2>&1` one time, on your own branch. Then read the file. Do not run the tests again only to see the result.
+  - A small-fix branch: the run on your machine is the last test run of `implement`.
+  - A feature: do the run on your machine before you push `feature/<feature>` for its PR into `master`.
+  - Pull request: the `Tests` workflow (`.github/workflows/tests.yml`) is the run in CI and the last check. It has Postgres and takes about 1 minute. It fails when pytest skips a test.
+  - After the merge, do not run the full tests again on `master`. The push to `master` runs `Tests` again, and `Fly Deploy` starts only after it passes.
+- When a selected test uses the database and Postgres does not accept connections, pytest stops before the first test. Write this in your report. Then the `Tests` workflow is the only run.
+
 ## Agent skills
 
 ### Issue tracker
