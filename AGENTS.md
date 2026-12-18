@@ -6,7 +6,7 @@ Read `CONTEXT.md` before you name a domain concept. Read `docs/adr/` before you 
 
 ## Tests
 
-Run the tests through `uv`, with the same command as CI: `uv run pytest -q -rs`.
+Run the tests through `uv`. CI runs all tests with `uv run pytest -q -rs`. To choose the tests for your branch, see **Test levels**.
 
 The database tests need Postgres on port 55432. `tests/conftest.py` uses `postgresql://signals:signals@127.0.0.1:55432/signals` when `TEST_DATABASE_URL` is not set. To start that database, run:
 
@@ -28,7 +28,7 @@ Each level runs a different set of tests:
   - Pull request: the `Tests` workflow (`.github/workflows/tests.yml`) is the run in CI and the last check. It has Postgres. It fails when pytest skips a test.
   - After the merge, do not run the full tests again on `master`. The push to `master` runs `Tests` again. `Fly Deploy` deploys only a commit that passed `Tests`.
 
-A database test uses the `database_url` fixture, directly or through `client`. Each test in `tests/test_post_signal.py` is a database test. The tests in `tests/test_slack_webhook.py` and `tests/test_database_check.py` run without Postgres. When the run has a database test and Postgres is not available, pytest stops before the first test. Write in your report that pytest stopped because Postgres was not available. Then the `Tests` workflow is the only run.
+A database test uses the `database_url` fixture, directly or through `client`. Each test in `tests/test_post_signal.py` is a database test. Other tests run without Postgres, for example the tests in `tests/test_slack_webhook.py`. When the run has a database test and Postgres is not available, pytest stops before the first test. Write in your report that pytest stopped because Postgres was not available. Then the `Tests` workflow is the only run.
 
 ## Agent skills
 
