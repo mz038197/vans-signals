@@ -8,7 +8,7 @@ Read `CONTEXT.md` before you name a domain concept. Read `docs/adr/` before you 
 
 Run the tests through `uv`, with the same command as CI: `uv run pytest -q -rs`.
 
-The full tests on your machine need Postgres on port 55432. `tests/conftest.py` uses `postgresql://signals:signals@127.0.0.1:55432/signals` when `TEST_DATABASE_URL` is not set. To start that database, run:
+The database tests need Postgres on port 55432. `tests/conftest.py` uses `postgresql://signals:signals@127.0.0.1:55432/signals` when `TEST_DATABASE_URL` is not set. To start that database, run:
 
 ```bash
 docker run --rm -d --name vans-signals-test-pg -e POSTGRES_USER=signals -e POSTGRES_PASSWORD=signals -e POSTGRES_DB=signals -p 55432:5432 postgres:16
