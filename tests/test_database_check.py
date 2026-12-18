@@ -31,6 +31,7 @@ def test_suite_stops_at_once_when_postgres_is_unreachable(pytester, monkeypatch)
     assert "docker run" in output
     assert "55432:5432" in output
     assert "not-a-real-password" not in output
+    assert "PASSWORD" not in output
     result.assert_outcomes()
 
 

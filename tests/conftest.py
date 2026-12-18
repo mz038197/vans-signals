@@ -31,9 +31,10 @@ DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or (
     "postgresql://signals:signals@127.0.0.1:55432/signals"
 )
 DATABASE_CHECK_TIMEOUT_SECONDS = 2
+# Trust auth lets the test database start with no password, so the message shows no secret.
 START_DATABASE_COMMAND = (
     "docker run --rm -d --name vans-signals-test-db "
-    "-e POSTGRES_USER=signals -e POSTGRES_PASSWORD=signals -e POSTGRES_DB=signals "
+    "-e POSTGRES_USER=signals -e POSTGRES_DB=signals -e POSTGRES_HOST_AUTH_METHOD=trust "
     "-p 55432:5432 postgres:16"
 )
 
@@ -62,11 +63,11 @@ def pytest_collection_finish(session: pytest.Session) -> None:
     try:
         with psycopg.connect(DATABASE_URL, connect_timeout=DATABASE_CHECK_TIMEOUT_SECONDS):
             pass
-    except psycopg.OperationalError:
+    except psycopg.Error:
         pytest.exit(
             "Cannot connect to the test Postgres at "
             f"{database_target(DATABASE_URL)} in {DATABASE_CHECK_TIMEOUT_SECONDS} seconds.\n"
-            "Set TEST_DATABASE_URL to a running Postgres, "
+            "Set TEST_DATABASE_URL to a Postgres that accepts connections, "
             "or start the default database with:\n"
             f"  {START_DATABASE_COMMAND}",
             returncode=pytest.ExitCode.USAGE_ERROR,
