@@ -28,7 +28,7 @@ Each level runs a different set of tests:
   - Pull request: the `Tests` workflow (`.github/workflows/tests.yml`) is the run in CI and the last check. It has Postgres. It fails when pytest skips a test.
   - After the merge, do not run the full tests again on `master`. The push to `master` runs `Tests` again. `Fly Deploy` deploys only a commit that passed `Tests`.
 
-A test that uses the `database_url` fixture, directly or through `client`, needs Postgres. For example, each test in `tests/test_post_signal.py` needs Postgres. Without Postgres, pytest stops before the first test. Write in your report that pytest stopped because Postgres was not available. Then the `Tests` workflow is the only run.
+A database test uses the `database_url` fixture, directly or through `client`. Each test in `tests/test_post_signal.py` is a database test. The tests in `tests/test_slack_webhook.py` and `tests/test_database_check.py` run without Postgres. When the run has a database test and Postgres is not available, pytest stops before the first test. Write in your report that pytest stopped because Postgres was not available. Then the `Tests` workflow is the only run.
 
 ## Agent skills
 
