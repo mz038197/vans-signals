@@ -7,7 +7,10 @@ from datetime import timezone
 import httpx
 import psycopg
 import pytest
+from psycopg.conninfo import conninfo_to_dict
 from psycopg.rows import dict_row
+
+pytest_plugins = ["pytester"]
 
 
 def token_hash(token: str) -> str:
@@ -27,6 +30,47 @@ SIGNALS_TOKENS = {
 DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or (
     "postgresql://signals:signals@127.0.0.1:55432/signals"
 )
+DATABASE_CHECK_TIMEOUT_SECONDS = 2
+START_DATABASE_COMMAND = (
+    "docker run --rm -d --name vans-signals-test-db "
+    "-e POSTGRES_USER=signals -e POSTGRES_PASSWORD=signals -e POSTGRES_DB=signals "
+    "-p 55432:5432 postgres:16"
+)
+
+
+def database_target(database_url: str) -> str:
+    """Name the database without its password, so the output shows no secret."""
+    try:
+        parts = conninfo_to_dict(database_url)
+    except psycopg.ProgrammingError:
+        return "(TEST_DATABASE_URL cannot be parsed)"
+    user = parts.get("user", "")
+    host = parts.get("host", "")
+    port = parts.get("port", "")
+    dbname = parts.get("dbname", "")
+    return f"{user}@{host}:{port}/{dbname}"
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    """Stop the run before the first test when Postgres is unreachable.
+
+    Without this check, each test waits for its own connection timeout.
+    The run stops and does not skip, because CI counts a skipped test as a failure.
+    """
+    if not any("database_url" in item.fixturenames for item in session.items):
+        return
+    try:
+        with psycopg.connect(DATABASE_URL, connect_timeout=DATABASE_CHECK_TIMEOUT_SECONDS):
+            pass
+    except psycopg.OperationalError:
+        pytest.exit(
+            "Cannot connect to the test Postgres at "
+            f"{database_target(DATABASE_URL)} in {DATABASE_CHECK_TIMEOUT_SECONDS} seconds.\n"
+            "Set TEST_DATABASE_URL to a running Postgres, "
+            "or start the default database with:\n"
+            f"  {START_DATABASE_COMMAND}",
+            returncode=pytest.ExitCode.USAGE_ERROR,
+        )
 
 
 class RecordingSlack:
