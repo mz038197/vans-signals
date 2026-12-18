@@ -16,4 +16,11 @@
 
 ## 部署
 
-`git push origin main` 不會部署這個服務。正式分支是 `master`：push `master` 會跑 `.github/workflows/fly-deploy.yml`。CI 只 deploy 程式碼，不覆寫 Fly secrets。
+`git push origin main` 不會部署這個服務。正式分支是 `master`。
+
+1. 每個 PR 和每次 push `master`，`.github/workflows/tests.yml`（Tests）會在 Postgres service container 上跑全部 pytest。
+2. push `master` 的 Tests 通過後，`.github/workflows/fly-deploy.yml` 才部署那個 commit。Tests 失敗就不部署。
+3. 那個 commit 已經不是 `master` 最新的 commit 時，Fly Deploy 不部署它。
+4. 在 Actions 頁手動跑 Fly Deploy 時，`master` 的 commit 要有一次通過的 push Tests，才會部署。
+
+CI 只 deploy 程式碼，不覆寫 Fly secrets。GitHub repo secret 只有 `FLY_API_TOKEN`，給 Fly Deploy 用。
