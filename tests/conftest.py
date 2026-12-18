@@ -31,10 +31,11 @@ DATABASE_URL = os.environ.get("TEST_DATABASE_URL") or (
     "postgresql://signals:signals@127.0.0.1:55432/signals"
 )
 DATABASE_CHECK_TIMEOUT_SECONDS = 2
-# Trust auth lets the test database start with no password, so the message shows no secret.
+# This command is the same as the command in AGENTS.md. "signals" is the local
+# test value of the default DATABASE_URL above, not a secret.
 START_DATABASE_COMMAND = (
-    "docker run --rm -d --name vans-signals-test-db "
-    "-e POSTGRES_USER=signals -e POSTGRES_DB=signals -e POSTGRES_HOST_AUTH_METHOD=trust "
+    "docker run --rm -d --name vans-signals-test-pg "
+    "-e POSTGRES_USER=signals -e POSTGRES_PASSWORD=signals -e POSTGRES_DB=signals "
     "-p 55432:5432 postgres:16"
 )
 

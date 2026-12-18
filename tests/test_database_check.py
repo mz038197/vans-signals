@@ -28,10 +28,11 @@ def test_suite_stops_at_once_when_postgres_is_unreachable(pytester, monkeypatch)
     assert result.ret != 0
     assert elapsed < 30
     assert "TEST_DATABASE_URL" in output
-    assert "docker run" in output
-    assert "55432:5432" in output
+    assert (
+        "docker run --rm -d --name vans-signals-test-pg -e POSTGRES_USER=signals "
+        "-e POSTGRES_PASSWORD=signals -e POSTGRES_DB=signals -p 55432:5432 postgres:16"
+    ) in output
     assert "not-a-real-password" not in output
-    assert "PASSWORD" not in output
     result.assert_outcomes()
 
 
